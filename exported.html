@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotlight 7: Unit 7a Interactive Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 50%, #f5f0ff 100%); overflow-x: hidden; }
+        
+        .btn-3d { transition: all 0.1s; border-bottom: 5px solid rgba(0,0,0,0.15); cursor: pointer; }
+        .btn-3d:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .btn-3d:active { transform: translateY(3px); border-bottom-width: 2px; }
+
+        .perspective-1000 { perspective: 1000px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .flip-back { transform: rotateY(180deg); }
+
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+        @keyframes popIn { 0%{transform:scale(0.5);opacity:0} 80%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+        .pop-in { animation: popIn 0.4s ease-out forwards; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+        .shake { animation: shake 0.4s ease-out; }
+        @keyframes confetti-fall { 0%{transform:translateY(-100vh) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+        .confetti-piece { position: fixed; top: -20px; width: 12px; height: 12px; border-radius: 3px; animation: confetti-fall 3s linear forwards; pointer-events: none; z-index: 9999; }
+        @keyframes starPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+        .star-pulse { animation: starPulse 0.5s ease-out; }
+
+        .glass-panel { background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border: 2px solid rgba(255,255,255,0.9); }
+        .section-hidden { display: none; }
+        .section-visible { display: block; animation: popIn 0.4s ease-out; }
+
+        .progress-bar-bg { background: #e2e8f0; border-radius: 999px; height: 14px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .hint-box { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; border-radius: 1rem; padding: 1rem; }
+        .motivation-box { background: linear-gradient(135deg, #ede9fe, #ddd6fe); border: 2px solid #8b5cf6; border-radius: 1rem; padding: 1rem; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .word-tile { user-select: none; }
+
+        /* Drag and Drop Styles */
+        .drag-card { cursor: grab; transition: all 0.2s; }
+        .drag-card:active { cursor: grabbing; }
+        .drag-card.dragging { opacity: 0.4; transform: scale(0.95); }
+        .drop-zone { transition: all 0.2s; }
+        .drop-zone.drag-over { background-color: rgba(99, 102, 241, 0.1); border-color: #818cf8; transform: scale(1.02); }
+        .drop-zone .drag-card { cursor: pointer; }
+
+        .nav-btn.active { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+    <!-- Floating Score -->
+    <div id="global-score" class="fixed top-20 right-4 z-50 glass-panel rounded-2xl px-4 py-2 shadow-xl flex items-center gap-2 animate-float">
+        <span class="text-2xl">⭐</span>
+        <span class="font-black text-2xl text-indigo-600" id="score-display">0</span>
+        <span class="text-sm text-gray-500 font-bold">XP</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-40 glass-panel shadow-lg border-b-2 border-indigo-100">
+        <div class="max-w-[1400px] mx-auto px-4 py-2 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg rotate-[-5deg]">S7</div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 leading-tight">Unit 7a Explorer</h1>
+                    <p class="text-xs text-gray-500 font-bold">Travel & Adventure Review</p>
+                </div>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto pb-1 flex-wrap justify-center">
+                <button onclick="showSection('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-bold text-sm transition whitespace-nowrap"> Home</button>
+                <button onclick="showSection('vocab')" id="nav-vocab" class="nav-btn px-3 py-1.5 rounded-full bg-orange-100 text-orange-700 hover:bg-orange-200 font-bold text-sm transition whitespace-nowrap">📖 Vocabulary</button>
+                <button onclick="showSection('preps')" id="nav-preps" class="nav-btn px-3 py-1.5 rounded-full bg-blue-100 text-blue-700 hover:bg-blue-200 font-bold text-sm transition whitespace-nowrap">🔗 Prepositions</button>
+                <button onclick="showSection('games')" id="nav-games" class="nav-btn px-3 py-1.5 rounded-full bg-green-100 text-green-700 hover:bg-green-200 font-bold text-sm transition whitespace-nowrap">🎮 Games</button>
+                <button onclick="showSection('vpr')" id="nav-vpr" class="nav-btn px-3 py-1.5 rounded-full bg-red-100 text-red-700 hover:bg-red-200 font-bold text-sm transition whitespace-nowrap">📝 VPR Test</button>
+                <button onclick="showSection('homework')" id="nav-homework" class="nav-btn px-3 py-1.5 rounded-full bg-pink-100 text-pink-700 hover:bg-pink-200 font-bold text-sm transition whitespace-nowrap">📚 Homework</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-28 pb-16 px-4 max-w-[1400px] mx-auto">
+
+        <!-- ==================== HOME ==================== -->
+        <section id="home" class="section-visible space-y-8">
+            <div class="relative rounded-[2rem] overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-8 md:p-14 text-white shadow-2xl">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 w-60 h-60 bg-yellow-300/20 rounded-full -ml-10 -mb-10 blur-3xl"></div>
+                <div class="relative z-10 flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 text-center md:text-left">
+                        <span class="bg-white/20 backdrop-blur px-5 py-2 rounded-full text-sm font-black uppercase tracking-wider mb-5 inline-block"> Module 4 • Language Review</span>
+                        <h2 class="text-5xl md:text-7xl font-black mb-5 leading-[1.1]">Travel &<br/><span class="text-yellow-300">Adventure</span></h2>
+                        <p class="text-xl md:text-2xl font-semibold opacity-90 mb-8 max-w-lg">Master collocations, prepositions & vocabulary with 7+ interactive games, VPR tasks & creative homework!</p>
+                        <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+                            <button onclick="showSection('vocab')" class="btn-3d bg-white text-indigo-600 px-8 py-4 rounded-2xl font-black text-xl hover:bg-yellow-50 shadow-xl">🚀 Start Learning</button>
+                            <button onclick="showSection('games')" class="btn-3d bg-yellow-400 text-yellow-900 px-8 py-4 rounded-2xl font-black text-xl hover:bg-yellow-300 shadow-xl">🎮 Play Games</button>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="relative">
+                            <div class="w-64 h-64 md:w-80 md:h-80 bg-white/10 rounded-[2rem] backdrop-blur-sm flex items-center justify-center animate-float border-3 border-white/20">
+                                <div class="text-center">
+                                    <div class="text-8xl md:text-9xl mb-2">🌍</div>
+                                    <p class="text-2xl font-black">Explore!</p>
+                                </div>
+                            </div>
+                            <div class="absolute -top-4 -right-4 bg-yellow-400 text-yellow-900 rounded-2xl px-4 py-2 font-black text-lg shadow-lg rotate-12">7+</div>
+                            <div class="absolute -bottom-4 -left-4 bg-green-400 text-green-900 rounded-2xl px-4 py-2 font-black text-lg shadow-lg -rotate-12">Games</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-lg border-b-4 border-orange-400 hover:scale-105 transition cursor-pointer" onclick="showSection('vocab')">
+                    <div class="text-4xl mb-2">📖</div>
+                    <h3 class="font-black text-lg text-gray-700">Vocabulary</h3>
+                    <p class="text-sm text-gray-500">Cards, matching & fill-in</p>
+                    <div class="badge bg-orange-100 text-orange-700 mt-2">9 phrases</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border-b-4 border-blue-400 hover:scale-105 transition cursor-pointer" onclick="showSection('preps')">
+                    <div class="text-4xl mb-2"></div>
+                    <h3 class="font-black text-lg text-gray-700">Prepositions</h3>
+                    <p class="text-sm text-gray-500">Interactive quiz</p>
+                    <div class="badge bg-blue-100 text-blue-700 mt-2">8 tasks</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border-b-4 border-green-400 hover:scale-105 transition cursor-pointer" onclick="showSection('games')">
+                    <div class="text-4xl mb-2">🎮</div>
+                    <h3 class="font-black text-lg text-gray-700">Mini-Games</h3>
+                    <p class="text-sm text-gray-500">7 fun activities</p>
+                    <div class="badge bg-green-100 text-green-700 mt-2">Play!</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-lg border-b-4 border-red-400 hover:scale-105 transition cursor-pointer" onclick="showSection('vpr')">
+                    <div class="text-4xl mb-2">📝</div>
+                    <h3 class="font-black text-lg text-gray-700">VPR Test</h3>
+                    <p class="text-sm text-gray-500">Exam preparation</p>
+                    <div class="badge bg-red-100 text-red-700 mt-2">4 tasks</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <h3 class="font-black text-xl mb-4">📊 Your Progress</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1"><span>📖 Vocabulary</span><span id="vocab-progress-text">0%</span></div>
+                        <div class="progress-bar-bg"><div id="vocab-progress" class="progress-bar-fill bg-gradient-to-r from-orange-400 to-orange-500" style="width:0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1"><span> Prepositions</span><span id="prep-progress-text">0%</span></div>
+                        <div class="progress-bar-bg"><div id="prep-progress" class="progress-bar-fill bg-gradient-to-r from-blue-400 to-blue-500" style="width:0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1"><span>🎮 Games</span><span id="games-progress-text">0%</span></div>
+                        <div class="progress-bar-bg"><div id="games-progress" class="progress-bar-fill bg-gradient-to-r from-green-400 to-green-500" style="width:0%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm font-bold mb-1"><span>📝 VPR Test</span><span id="vpr-progress-text">0%</span></div>
+                        <div class="progress-bar-bg"><div id="vpr-progress" class="progress-bar-fill bg-gradient-to-r from-red-400 to-red-500" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VOCABULARY ==================== -->
+        <section id="vocab" class="section-hidden space-y-10">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl md:text-5xl font-black text-indigo-600 mb-3">📖 Vocabulary Builder</h2>
+                <p class="text-xl text-gray-600 font-semibold">Click cards to reveal sentences • Match pairs • Fill blanks • Drag & drop categories</p>
+                <div class="inline-flex items-center gap-2 mt-3 bg-indigo-50 px-4 py-2 rounded-full">
+                    <span class="text-yellow-500">⭐</span>
+                    <span class="font-bold text-indigo-600" id="vocab-score-display">0</span>
+                    <span class="text-sm text-gray-500">/ 39 points</span>
+                </div>
+            </div>
+
+            <!-- Activity 1: Memory Flashcards -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-orange-100">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                    <h3 class="text-2xl font-black flex items-center gap-3">
+                        <span class="bg-orange-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#1</span>
+                        🃏 Memory Flashcards
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="flipAllCards()" class="btn-3d bg-orange-100 text-orange-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-orange-200">🔄 Flip All</button>
+                        <button onclick="resetCards()" class="btn-3d bg-gray-100 text-gray-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-200">↩️ Reset</button>
+                    </div>
+                </div>
+                <p class="text-gray-500 font-semibold mb-6 bg-orange-50 inline-block px-4 py-2 rounded-xl">👆 Click any card to flip it! Read the sentence and try to guess the missing word before clicking again.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5" id="flashcard-grid"></div>
+            </div>
+
+            <!-- Activity 2: Matching Pairs -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-purple-100">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                    <h3 class="text-2xl font-black flex items-center gap-3">
+                        <span class="bg-purple-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#2</span>
+                        🔗 Match the Pairs
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="resetMatching()" class="btn-3d bg-purple-100 text-purple-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-purple-200">🔄 Reset</button>
+                    </div>
+                </div>
+                <p class="text-gray-500 font-semibold mb-6 bg-purple-50 inline-block px-4 py-2 rounded-xl"> Click a verb on the left, then click its matching noun on the right!</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-black text-lg text-indigo-600 mb-3 text-center bg-indigo-50 py-2 rounded-xl">🟦 Verbs</h4>
+                        <div class="space-y-3" id="match-left"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-lg text-orange-600 mb-3 text-center bg-orange-50 py-2 rounded-xl">🟧 Nouns / Phrases</h4>
+                        <div class="space-y-3" id="match-right"></div>
+                    </div>
+                </div>
+                <div id="match-feedback" class="mt-4 text-center font-bold text-xl h-8"></div>
+                <div id="match-stars" class="text-center mt-2 text-2xl"></div>
+            </div>
+
+            <!-- Activity 3: Fill in the Blanks -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-green-100">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                    <h3 class="text-2xl font-black flex items-center gap-3">
+                        <span class="bg-green-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#3</span>
+                        ✏️ Fill in the Blanks
+                    </h3>
+                    <button onclick="resetBlanks()" class="btn-3d bg-green-100 text-green-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-green-200">🔄 Reset</button>
+                </div>
+                <p class="text-gray-500 font-semibold mb-6 bg-green-50 inline-block px-4 py-2 rounded-xl">👆 Choose the correct word to complete each sentence!</p>
+                <div class="grid md:grid-cols-2 gap-5" id="fill-blanks-container"></div>
+            </div>
+
+            <!-- Activity 4: Category Sort (Drag & Drop) -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-teal-100">
+                <h3 class="text-2xl font-black flex items-center gap-3 mb-6">
+                    <span class="bg-teal-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#4</span>
+                    📂 Category Sort — Drag & Drop!
+                </h3>
+                <p class="text-gray-500 font-semibold mb-6 bg-teal-50 inline-block px-4 py-2 rounded-xl">🖱️ Drag each word into the correct category box below!</p>
+                
+                <div class="flex flex-wrap gap-3 justify-center mb-8 p-4 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300 min-h-[80px]" id="category-pool">
+                    <!-- Words will be populated by JS -->
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="bg-blue-50 rounded-2xl p-5 min-h-[250px] drop-zone border-2 border-blue-200" id="cat-travel" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'travel')">
+                        <h4 class="font-black text-blue-700 text-lg mb-3 text-center flex items-center justify-center gap-2">🏖️ Travel</h4>
+                        <div class="flex flex-wrap gap-2 justify-center min-h-[100px]"></div>
+                    </div>
+                    <div class="bg-orange-50 rounded-2xl p-5 min-h-[250px] drop-zone border-2 border-orange-200" id="cat-nature" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'nature')">
+                        <h4 class="font-black text-orange-700 text-lg mb-3 text-center flex items-center justify-center gap-2">🦁 Nature</h4>
+                        <div class="flex flex-wrap gap-2 justify-center min-h-[100px]"></div>
+                    </div>
+                    <div class="bg-purple-50 rounded-2xl p-5 min-h-[250px] drop-zone border-2 border-purple-200" id="cat-activities" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'activities')">
+                        <h4 class="font-black text-purple-700 text-lg mb-3 text-center flex items-center justify-center gap-2">🎯 Activities</h4>
+                        <div class="flex flex-wrap gap-2 justify-center min-h-[100px]"></div>
+                    </div>
+                </div>
+                <div id="category-feedback" class="text-center mt-4 font-bold text-lg h-8"></div>
+                <div class="text-center mt-3">
+                    <button onclick="resetCategory()" class="btn-3d bg-teal-100 text-teal-700 px-6 py-2 rounded-xl font-bold hover:bg-teal-200">🔄 Reset All</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PREPOSITIONS ==================== -->
+        <section id="preps" class="section-hidden space-y-10">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl md:text-5xl font-black text-blue-600 mb-3">🔗 Preposition Power</h2>
+                <p class="text-xl text-gray-600 font-semibold">Master the small words that change everything!</p>
+                <div class="inline-flex items-center gap-2 mt-3 bg-blue-50 px-4 py-2 rounded-full">
+                    <span class="text-yellow-500">⭐</span>
+                    <span class="font-bold text-blue-600" id="prep-score-display">0</span>
+                    <span class="text-sm text-gray-500">/ 24 points</span>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-[2rem] p-8 border-2 border-blue-200">
+                <h3 class="text-2xl font-black text-blue-800 mb-6">📚 Quick Reference Guide</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-l-4 border-blue-500 hover:scale-105 transition">
+                        <div class="text-3xl mb-2">🎯</div>
+                        <strong class="text-blue-600 text-lg block mb-1">interested IN</strong>
+                        <p class="text-gray-600 text-sm">"I'm interested <em class="text-blue-500 font-bold">in</em> art."</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-l-4 border-orange-500 hover:scale-105 transition">
+                        <div class="text-3xl mb-2">😴</div>
+                        <strong class="text-orange-600 text-lg block mb-1">bored OF / WITH</strong>
+                        <p class="text-gray-600 text-sm">"Bored <em class="text-orange-500 font-bold">of</em> waiting."</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-l-4 border-green-500 hover:scale-105 transition">
+                        <div class="text-3xl mb-2">️</div>
+                        <strong class="text-green-600 text-lg block mb-1">view OF / FROM</strong>
+                        <p class="text-gray-600 text-sm">"View <em class="text-green-500 font-bold">of</em> city <em class="text-green-500 font-bold">from</em> hill."</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-md border-l-4 border-purple-500 hover:scale-105 transition">
+                        <div class="text-3xl mb-2"></div>
+                        <strong class="text-purple-600 text-lg block mb-1">climb TO</strong>
+                        <p class="text-gray-600 text-sm">"Climb <em class="text-purple-500 font-bold">to</em> the top."</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-blue-100">
+                <h3 class="text-2xl font-black mb-6 flex items-center gap-3">
+                    <span class="bg-blue-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#1</span>
+                    Choose the Correct Preposition
+                </h3>
+                <div id="preposition-quiz" class="space-y-5"></div>
+                <div id="prep-final-result" class="mt-6 text-center hidden"></div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-cyan-100">
+                <h3 class="text-2xl font-black mb-6 flex items-center gap-3">
+                    <span class="bg-cyan-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">#2</span>
+                    Type the Preposition
+                </h3>
+                <p class="text-gray-500 font-semibold mb-6 bg-cyan-50 inline-block px-4 py-2 rounded-xl">💡 Type the correct preposition in each sentence!</p>
+                <div id="prep-type-quiz" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== GAMES ==================== -->
+        <section id="games" class="section-hidden space-y-10">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl md:text-5xl font-black text-green-600 mb-3"> Game Zone</h2>
+                <p class="text-xl text-gray-600 font-semibold">7 fun activities to test your skills!</p>
+                <div class="inline-flex items-center gap-2 mt-3 bg-green-50 px-4 py-2 rounded-full">
+                    <span class="text-yellow-500">⭐</span>
+                    <span class="font-bold text-green-600" id="games-score-display">0</span>
+                    <span class="text-sm text-gray-500">points earned</span>
+                </div>
+            </div>
+
+            <!-- Game 1: Word Scramble -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-green-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">🧩 Game 1: Word Scramble</h3>
+                <p class="text-gray-500 font-semibold mb-6">Unscramble the letters to form a word from Unit 7a!</p>
+                <div class="flex flex-col items-center justify-center py-10 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border-2 border-dashed border-green-200">
+                    <div id="scramble-word" class="text-5xl md:text-6xl font-black text-green-600 tracking-[0.3em] mb-8 select-none"></div>
+                    <input type="text" id="scramble-input" class="text-2xl p-4 rounded-2xl border-3 border-green-300 focus:border-green-500 outline-none text-center w-72 md:w-96 mb-4 bg-white shadow-inner font-bold" placeholder="Type the word...">
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        <button onclick="checkScramble()" class="btn-3d bg-green-500 text-white px-8 py-3 rounded-xl font-black text-lg hover:bg-green-600 shadow-lg">✓ Check</button>
+                        <button onclick="newScramble()" class="btn-3d bg-yellow-400 text-yellow-900 px-6 py-3 rounded-xl font-black text-lg hover:bg-yellow-300 shadow-lg">🔄 New</button>
+                        <button onclick="showScrambleHint()" class="btn-3d bg-blue-400 text-white px-6 py-3 rounded-xl font-black text-lg hover:bg-blue-300 shadow-lg">💡 Hint</button>
+                    </div>
+                    <p id="scramble-msg" class="mt-4 font-bold text-xl h-8"></p>
+                    <p id="scramble-hint" class="mt-2 text-gray-500 font-semibold h-6"></p>
+                </div>
+            </div>
+
+            <!-- Game 2: Sentence Builder -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-purple-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">️ Game 2: Sentence Builder</h3>
+                <p class="text-gray-500 font-semibold mb-6">Click words in the correct order to build the sentence!</p>
+                <div class="bg-purple-50 p-6 rounded-2xl min-h-[80px] flex flex-wrap gap-3 items-center justify-center border-2 border-purple-200 mb-4" id="sentence-drop-zone">
+                    <span class="text-gray-400 font-semibold">Click words below to build here...</span>
+                </div>
+                <div class="flex flex-wrap gap-3 justify-center" id="sentence-source"></div>
+                <div class="text-center mt-6 flex flex-wrap gap-3 justify-center">
+                    <button onclick="resetSentence()" class="btn-3d bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-bold hover:bg-gray-300">↩️ Reset</button>
+                    <button onclick="checkSentence()" class="btn-3d bg-purple-500 text-white px-8 py-3 rounded-xl font-black text-lg hover:bg-purple-600 shadow-lg">✓ Check</button>
+                    <button onclick="nextSentence()" class="btn-3d bg-indigo-400 text-white px-6 py-3 rounded-xl font-black text-lg hover:bg-indigo-300 shadow-lg">➡️ Next</button>
+                </div>
+                <p id="sentence-msg" class="text-center mt-4 font-bold text-xl h-8"></p>
+            </div>
+
+            <!-- Game 3: True or False -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-amber-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">⚖️ Game 3: True or False</h3>
+                <p class="text-gray-500 font-semibold mb-6">Read each statement. Is it True or False?</p>
+                <div id="truefalse-container" class="space-y-4"></div>
+            </div>
+
+            <!-- Game 4: Speed Match -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-rose-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">⚡ Game 4: Speed Match</h3>
+                <p class="text-gray-500 font-semibold mb-4">Match as many pairs as you can in 30 seconds! ️</p>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="text-3xl font-black text-rose-600" id="speed-timer">30</div>
+                    <div class="text-xl font-bold text-gray-600">Score: <span id="speed-score" class="text-rose-600">0</span></div>
+                </div>
+                <div class="grid grid-cols-4 md:grid-cols-6 gap-3" id="speed-grid"></div>
+                <div class="text-center mt-4">
+                    <button onclick="startSpeedMatch()" id="speed-start-btn" class="btn-3d bg-rose-500 text-white px-8 py-3 rounded-xl font-black text-lg hover:bg-rose-600 shadow-lg">▶️ Start!</button>
+                </div>
+            </div>
+
+            <!-- Game 5: Odd One Out -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-violet-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">🔍 Game 5: Odd One Out</h3>
+                <p class="text-gray-500 font-semibold mb-6">Which word doesn't belong in each group?</p>
+                <div id="odd-one-out" class="space-y-5"></div>
+            </div>
+
+            <!-- Game 6: Definition Match -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-sky-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">📖 Game 6: Definition Match</h3>
+                <p class="text-gray-500 font-semibold mb-6">Match each word with its correct definition!</p>
+                <div id="definition-match" class="space-y-4"></div>
+            </div>
+
+            <!-- Game 7: Emoji Quiz -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-yellow-100">
+                <h3 class="text-2xl font-black mb-4 flex items-center gap-3">😊 Game 7: Emoji Quiz</h3>
+                <p class="text-gray-500 font-semibold mb-6">Guess the word from the emoji clues!</p>
+                <div id="emoji-quiz" class="space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== VPR TEST ==================== -->
+        <section id="vpr" class="section-hidden space-y-10">
+            <div class="bg-gradient-to-r from-red-500 to-orange-500 rounded-[2rem] p-8 md:p-12 text-white shadow-2xl mb-8">
+                <h2 class="text-4xl md:text-5xl font-black mb-4">📝 VPR Preparation</h2>
+                <p class="text-xl opacity-90 font-semibold">Simulated exam tasks — Read carefully and choose wisely!</p>
+                <div class="mt-4 inline-flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
+                    <span class="text-xl">⏱️</span>
+                    <span class="font-bold">Recommended time: 25 minutes</span>
+                </div>
+            </div>
+
+            <!-- Task 1: Reading -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-gray-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="bg-red-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg">1</span>
+                    <h3 class="text-2xl font-black">Reading Comprehension</h3>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl mb-6 italic text-gray-700 border-l-4 border-gray-300 leading-relaxed text-lg">
+                    "Yellowstone National Park is mostly in Wyoming, USA. It was created in 1872 and is the world's first national park. The park is famous for its geysers, especially Old Faithful, which erupts every 90 minutes. Visitors can see bears, wolves, and elk. There are also hot springs, waterfalls, and beautiful forests. People must stay on marked paths to keep safe."
+                </div>
+                <div class="space-y-5">
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">1. When was Yellowstone created?</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r1" value="a" class="w-5 h-5"> a) 1972</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r1" value="b" class="w-5 h-5"> b) 1872</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r1" value="c" class="w-5 h-5"> c) 1772</label>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">2. How often does Old Faithful erupt?</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r2" value="a" class="w-5 h-5"> a) Every hour</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r2" value="b" class="w-5 h-5"> b) Every 90 minutes</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r2" value="c" class="w-5 h-5"> c) Every day</label>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">3. Why must people stay on marked paths?</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r3" value="a" class="w-5 h-5"> a) To keep safe</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r3" value="b" class="w-5 h-5"> b) To find water</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-r3" value="c" class="w-5 h-5"> c) To take photos</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task 2: Grammar -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-gray-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="bg-blue-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg">2</span>
+                    <h3 class="text-2xl font-black">Grammar Choice</h3>
+                </div>
+                <div class="space-y-5">
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">4. If it rains tomorrow, we ______ stay at home.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g1" value="will" class="w-5 h-5"> will</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g1" value="would" class="w-5 h-5"> would</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g1" value="are" class="w-5 h-5"> are</label>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">5. Have you ever ______ to London?</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g2" value="be" class="w-5 h-5"> be</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g2" value="been" class="w-5 h-5"> been</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g2" value="went" class="w-5 h-5"> went</label>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">6. She is interested ______ learning about history.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g3" value="on" class="w-5 h-5"> on</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g3" value="in" class="w-5 h-5"> in</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-g3" value="at" class="w-5 h-5"> at</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task 3: Vocabulary -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-gray-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="bg-green-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg">3</span>
+                    <h3 class="text-2xl font-black">Vocabulary in Context</h3>
+                </div>
+                <div class="space-y-5">
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">7. We bought some beautiful ______ at the market.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v1" value="souvenirs" class="w-5 h-5"> souvenirs</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v1" value="luggage" class="w-5 h-5"> luggage</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v1" value="cruise" class="w-5 h-5"> cruise</label>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <p class="font-bold text-lg mb-3">8. The hotel had an amazing view ______ the ocean.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v2" value="from" class="w-5 h-5"> from</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v2" value="of" class="w-5 h-5"> of</label>
+                            <label class="flex items-center gap-2 cursor-pointer bg-white px-4 py-2 rounded-lg border-2 border-gray-200 hover:border-indigo-300 transition"><input type="radio" name="vpr-v2" value="to" class="w-5 h-5"> to</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task 4: Writing -->
+            <div class="bg-white rounded-[2rem] p-8 shadow-xl border-2 border-gray-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="bg-purple-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg">4</span>
+                    <h3 class="text-2xl font-black">Writing (Self-check)</h3>
+                </div>
+                <div class="bg-purple-50 p-6 rounded-2xl mb-4">
+                    <p class="font-bold text-lg mb-2">9. Write 3 sentences about your ideal holiday using words from this unit.</p>
+                    <p class="text-gray-500 text-sm"> Use at least 3 words: <em>souvenirs, local food, historical sites, scuba diving, amazing view, on a cruise</em></p>
+                </div>
+                <textarea id="vpr-writing" class="w-full h-40 p-4 rounded-xl border-2 border-purple-200 focus:border-purple-400 outline-none text-lg resize-none" placeholder="Write your sentences here..."></textarea>
+                <div id="vpr-writing-feedback" class="mt-3 text-sm font-semibold text-purple-600 hidden"></div>
+            </div>
+
+            <button onclick="checkVPR()" class="w-full btn-3d bg-gradient-to-r from-red-500 to-orange-500 text-white py-5 rounded-2xl font-black text-2xl hover:from-red-600 hover:to-orange-600 shadow-xl">📤 Submit Exam</button>
+            <div id="vpr-result" class="hidden text-center p-8 rounded-2xl font-bold text-xl shadow-lg"></div>
+        </section>
+
+        <!-- ==================== HOMEWORK ==================== -->
+        <section id="homework" class="section-hidden space-y-10">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl md:text-5xl font-black text-pink-600 mb-3">📚 Creative Homework</h2>
+                <p class="text-xl text-gray-600 font-semibold">Choose your challenge level — each has hints & motivation!</p>
+            </div>
+
+            <!-- Level 1 -->
+            <div class="relative bg-white rounded-[2rem] p-8 shadow-xl border-t-8 border-green-400 overflow-hidden">
+                <div class="absolute top-4 right-4 text-6xl opacity-10">🌱</div>
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                    <span class="bg-green-100 text-green-700 font-black px-4 py-2 rounded-full text-lg">🌟 Level 1: Easy</span>
+                    <span class="badge bg-green-50 text-green-700">~15 minutes</span>
+                </div>
+                <h3 class="text-3xl font-black text-gray-800 mb-3">📮 Postcard Writer</h3>
+                <p class="text-gray-600 text-lg mb-6 leading-relaxed">Write a short postcard (<strong>30-40 words</strong>) to a friend about your last holiday. Use at least <strong>3 words</strong> from the list.</p>
+                <div class="bg-green-50 rounded-2xl p-5 mb-5">
+                    <h4 class="font-black text-green-700 mb-3">💡 Required Words (pick 3+):</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-green-700 shadow-sm">souvenirs</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-green-700 shadow-sm">local food</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-green-700 shadow-sm">amazing view</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-green-700 shadow-sm">on a cruise</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-green-700 shadow-sm">scuba diving</span>
+                    </div>
+                </div>
+                <div class="hint-box mb-5">
+                    <h4 class="font-black text-yellow-800 mb-2">💡 Starter Template:</h4>
+                    <p class="text-yellow-900 italic">"Hi [Friend's name]! I'm having a great time in [place]. Yesterday we tried some delicious [____]. The [____] was beautiful! I bought [____] for you. See you soon! ❤️"</p>
+                </div>
+                <div class="motivation-box mb-5">
+                    <h4 class="font-black text-purple-800 mb-2">🎯 Why this matters:</h4>
+                    <p class="text-purple-900 text-sm">Writing postcards helps you practice short, natural English. You'll learn to describe experiences clearly — a key skill for real-life communication!</p>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <h4 class="font-bold text-gray-600 mb-2">✍️ Write your postcard:</h4>
+                    <textarea class="w-full h-24 p-3 rounded-lg border-2 border-gray-200 focus:border-green-400 outline-none resize-none" placeholder="Start writing..."></textarea>
+                </div>
+                <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+                    <h4 class="font-bold text-green-700 mb-2">✅ Checklist:</h4>
+                    <ul class="space-y-1 text-sm text-green-800">
+                        <li>☐ 30-40 words</li>
+                        <li>☐ Used 3+ required words</li>
+                        <li>☐ Greeting & closing</li>
+                        <li>☐ Described a place & activity</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Level 2 -->
+            <div class="relative bg-white rounded-[2rem] p-8 shadow-xl border-t-8 border-orange-400 overflow-hidden">
+                <div class="absolute top-4 right-4 text-6xl opacity-10"></div>
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                    <span class="bg-orange-100 text-orange-700 font-black px-4 py-2 rounded-full text-lg">🔥 Level 2: Medium</span>
+                    <span class="badge bg-orange-50 text-orange-700">~25 minutes</span>
+                </div>
+                <h3 class="text-3xl font-black text-gray-800 mb-3">📝 Travel Blogger</h3>
+                <p class="text-gray-600 text-lg mb-6 leading-relaxed">Write a blog post (<strong>60-80 words</strong>) titled <em>"My Dream Trip"</em>. Describe where you want to go, what you want to see, and why.</p>
+                <div class="bg-orange-50 rounded-2xl p-5 mb-5">
+                    <h4 class="font-black text-orange-700 mb-3">💡 Required Grammar:</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-orange-700 shadow-sm">interested in</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-orange-700 shadow-sm">famous for</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-orange-700 shadow-sm">view of/from</span>
+                        <span class="bg-white px-3 py-1 rounded-lg font-bold text-orange-700 shadow-sm">would like to</span>
+                    </div>
+                </div>
+                <div class="hint-box mb-5">
+                    <h4 class="font-black text-yellow-800 mb-2"> Structure:</h4>
+                    <p class="text-yellow-900 text-sm">
+                        <strong>Paragraph 1:</strong> Introduce your dream destination.<br>
+                        <strong>Paragraph 2:</strong> What you want to do there.<br>
+                        <strong>Paragraph 3:</strong> Why you're interested in this place.<br><br>
+                        <em>"I have always been interested in [topic]. My dream trip is to [place], which is famous for [thing]. I would like to..."</em>
+                    </p>
+                </div>
+                <div class="motivation-box mb-5">
+                    <h4 class="font-black text-purple-800 mb-2"> Why this matters:</h4>
+                    <p class="text-purple-900 text-sm">Blog writing develops your ability to organize ideas logically. Using "interested in" and "famous for" correctly shows advanced grammar control!</p>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <h4 class="font-bold text-gray-600 mb-2">✍️ Write your blog post:</h4>
+                    <textarea class="w-full h-36 p-3 rounded-lg border-2 border-gray-200 focus:border-orange-400 outline-none resize-none" placeholder="Title: My Dream Trip..."></textarea>
+                </div>
+                <div class="bg-orange-50 rounded-xl p-4 border border-orange-200">
+                    <h4 class="font-bold text-orange-700 mb-2">✅ Checklist:</h4>
+                    <ul class="space-y-1 text-sm text-orange-800">
+                        <li>☐ 60-80 words</li>
+                        <li>☐ Used "interested in" + "famous for"</li>
+                        <li> 3 paragraphs</li>
+                        <li>☐ Described activities & reasons</li>
+                        <li>☐ Correct prepositions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Level 3 -->
+            <div class="relative bg-white rounded-[2rem] p-8 shadow-xl border-t-8 border-purple-400 overflow-hidden">
+                <div class="absolute top-4 right-4 text-6xl opacity-10">🌳</div>
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                    <span class="bg-purple-100 text-purple-700 font-black px-4 py-2 rounded-full text-lg">🚀 Level 3: Advanced</span>
+                    <span class="badge bg-purple-50 text-purple-700">~40 minutes</span>
+                </div>
+                <h3 class="text-3xl font-black text-gray-800 mb-3">📖 The Travel Guidebook</h3>
+                <p class="text-gray-600 text-lg mb-6 leading-relaxed">Create a mini-guidebook page for tourists visiting your city/town.</p>
+                <div class="bg-purple-50 rounded-2xl p-5 mb-5">
+                    <h4 class="font-black text-purple-700 mb-3">📋 Required Sections:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="bg-white p-3 rounded-lg shadow-sm">📍 <strong>How to get there</strong></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm">🏛️ <strong>Top 3 sights</strong></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm">🍽️ <strong>Local food</strong></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm"> <strong>Activities</strong></div>
+                    </div>
+                </div>
+                <div class="hint-box mb-5">
+                    <h4 class="font-black text-yellow-800 mb-2">💡 Structure:</h4>
+                    <p class="text-yellow-900 text-sm">
+                        <strong>Welcome to [City Name]!</strong><br><br>
+                        <strong>Getting There:</strong> Located in [region], our city is easy to reach by [transport].<br><br>
+                        <strong>Must-See Sights:</strong> Don't miss [sight 1], which is famous for [reason].<br><br>
+                        <strong>Food & Fun:</strong> Try the local [food]. Visitors can also try [activity].
+                    </p>
+                </div>
+                <div class="motivation-box mb-5">
+                    <h4 class="font-black text-purple-800 mb-2">🎯 Why this matters:</h4>
+                    <p class="text-purple-900 text-sm">Creating a guidebook develops advanced writing skills: formal register, information organization, and persuasive language. Essential for high-level exams!</p>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                    <h4 class="font-bold text-gray-600 mb-2">✍️ Write your guidebook page:</h4>
+                    <textarea class="w-full h-48 p-3 rounded-lg border-2 border-gray-200 focus:border-purple-400 outline-none resize-none" placeholder="Welcome to [Your City]!..."></textarea>
+                </div>
+                <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
+                    <h4 class="font-bold text-purple-700 mb-2">✅ Checklist:</h4>
+                    <ul class="space-y-1 text-sm text-purple-800">
+                        <li>☐ 100-150 words</li>
+                        <li>☐ All 4 sections included</li>
+                        <li>☐ Formal language used</li>
+                        <li>☐ At least 5 collocations from unit</li>
+                        <li>☐ Correct prepositions</li>
+                        <li>☐ Engaging & informative</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="confetti-container"></div>
+
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let globalScore = 0;
+        let vocabScore = 0;
+        let prepScore = 0;
+        let gamesScore = 0;
+        let matchedPairs = 0;
+        let totalVocabPoints = 39;
+        let totalPrepPoints = 24;
+        let speedTimerInterval = null;
+
+        function addScore(points, type) {
+            globalScore += points;
+            if(type === 'vocab') vocabScore += points;
+            if(type === 'prep') prepScore += points;
+            if(type === 'games') gamesScore += points;
+            document.getElementById('score-display').textContent = globalScore;
+            document.getElementById('vocab-score-display').textContent = vocabScore;
+            document.getElementById('prep-score-display').textContent = prepScore;
+            document.getElementById('games-score-display').textContent = gamesScore;
+            updateProgressBars();
+        }
+
+        function updateProgressBars() {
+            const vp = Math.min(100, Math.round((vocabScore / totalVocabPoints) * 100));
+            const pp = Math.min(100, Math.round((prepScore / totalPrepPoints) * 100));
+            const gp = Math.min(100, Math.round((gamesScore / 45) * 100));
+            const vprp = document.getElementById('vpr-result') && !document.getElementById('vpr-result').classList.contains('hidden') ? 100 : 0;
+            document.getElementById('vocab-progress').style.width = vp + '%';
+            document.getElementById('vocab-progress-text').textContent = vp + '%';
+            document.getElementById('prep-progress').style.width = pp + '%';
+            document.getElementById('prep-progress-text').textContent = pp + '%';
+            document.getElementById('games-progress').style.width = gp + '%';
+            document.getElementById('games-progress-text').textContent = gp + '%';
+            document.getElementById('vpr-progress').style.width = vprp + '%';
+            document.getElementById('vpr-progress-text').textContent = vprp + '%';
+        }
+
+        function showConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#f43f5e','#8b5cf6','#06b6d4','#10b981','#f59e0b','#ec4899','#3b82f6'];
+            for(let i = 0; i < 50; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                piece.style.animationDelay = Math.random() * 0.5 + 's';
+                container.appendChild(piece);
+                setTimeout(() => piece.remove(), 4000);
+            }
+        }
+
+        function showMotivation(el) {
+            el.classList.add('pop-in');
+            setTimeout(() => el.classList.remove('pop-in'), 400);
+        }
+
+        // ==================== NAVIGATION ====================
+        function showSection(id) {
+            document.querySelectorAll('main > section').forEach(sec => {
+                sec.classList.add('section-hidden');
+                sec.classList.remove('section-visible');
+            });
+            const target = document.getElementById(id);
+            target.classList.remove('section-hidden');
+            target.classList.add('section-visible');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Update nav active state
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const navBtn = document.getElementById('nav-' + id);
+            if(navBtn) navBtn.classList.add('active');
+            
+            if(id === 'vocab') initVocab();
+            if(id === 'preps') initPreps();
+            if(id === 'games') initGames();
+        }
+
+        // ==================== VOCABULARY DATA ====================
+        const vocabPairs = [
+            { verb: "Take", noun: "photographs", emoji: "📸", sentence: "Tourists love to ___ beautiful ___ of the sunset.", answer: "take photographs", hint: "📸 + 🖼️" },
+            { verb: "Have", noun: "a great time", emoji: "🎉", sentence: "We really ___ ___ ___ at the water park!", answer: "have a great time", hint: "🎉 = fun!" },
+            { verb: "Lose", noun: "your luggage", emoji: "🧳", sentence: "Be careful at the airport — don't ___ ___ ___!", answer: "lose your luggage", hint: "🧳 + ❌" },
+            { verb: "Buy", noun: "souvenirs", emoji: "🎁", sentence: "I want to ___ some ___ for my family.", answer: "buy souvenirs", hint: "🎁 + ️" },
+            { verb: "Try", noun: "local food", emoji: "🍜", sentence: "When you travel, always ___ the ___!", answer: "try local food", hint: "🍜 + 🌍" },
+            { verb: "Go", noun: "on a cruise", emoji: "🚢", sentence: "My dream is to ___ ___ ___ around the Caribbean.", answer: "go on a cruise", hint: " + 🌊" },
+            { verb: "Visit", noun: "historical sites", emoji: "🏛️", sentence: "In Rome, you should ___ famous ___ like the Colosseum.", answer: "visit historical sites", hint: "️ + 📍" },
+            { verb: "Keep", noun: "safe", emoji: "🛡️", sentence: "Always ___ ___ when hiking in the mountains.", answer: "keep safe", hint: "🛡️ + ⛰️" },
+            { verb: "Scuba", noun: "diving", emoji: "🤿", sentence: "I tried ___ ___ in the Red Sea — it was amazing!", answer: "scuba diving", hint: "🤿 + 🐠" }
+        ];
+
+        const categoryWords = {
+            travel: ["souvenirs", "luggage", "cruise", "hotel"],
+            nature: ["forest", "waterfall", "reef", "coral"],
+            activities: ["scuba diving", "hiking", "sightseeing", "swimming"]
+        };
+
+        // ==================== VOCABULARY INIT ====================
+        let vocabInitialized = false;
+        let matchingInitialized = false;
+        let blanksInitialized = false;
+        let categoryInitialized = false;
+
+        function initVocab() {
+            initFlashcards();
+            initMatching();
+            initFillBlanks();
+            initCategorySort();
+        }
+
+        // Activity 1: Flashcards — Click to flip
+        function initFlashcards() {
+            const grid = document.getElementById('flashcard-grid');
+            if(grid.children.length > 0) return;
+            
+            vocabPairs.forEach((pair) => {
+                const card = document.createElement('div');
+                card.className = 'perspective-1000 h-56 md:h-64 cursor-pointer';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                
+                card.innerHTML = `
+                    <div class="flip-inner w-full h-full">
+                        <div class="flip-front bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl shadow-xl p-5">
+                            <div class="text-5xl mb-3">${pair.emoji}</div>
+                            <div class="text-2xl font-black">${pair.verb}</div>
+                            <div class="text-sm opacity-70 mt-1 font-semibold">+ ???</div>
+                            <div class="text-xs mt-3 opacity-50">👆 Click to flip</div>
+                        </div>
+                        <div class="flip-back bg-white border-2 border-indigo-200 rounded-2xl shadow-xl p-4">
+                            <div class="text-2xl font-black text-indigo-600 mb-1">${pair.verb} ${pair.noun}</div>
+                            <div class="w-full h-px bg-indigo-100 my-2"></div>
+                            <p class="text-sm text-gray-600 leading-relaxed text-center">${pair.sentence.replace(/___/g, '<span class="border-b-2 border-indigo-400 px-1 font-bold text-indigo-500">______</span>')}</p>
+                            <div class="mt-3 text-xs text-indigo-400 font-bold">💡 ${pair.hint}</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Click to flip
+                card.addEventListener('click', function() {
+                    this.classList.toggle('flipped');
+                });
+                
+                // Keyboard support
+                card.addEventListener('keydown', function(e) {
+                    if(e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.classList.toggle('flipped');
+                    }
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function flipAllCards() {
+            document.querySelectorAll('#flashcard-grid > div').forEach(c => c.classList.add('flipped'));
+        }
+
+        function resetCards() {
+            document.querySelectorAll('#flashcard-grid > div').forEach(c => c.classList.remove('flipped'));
+        }
+
+        // Activity 2: Matching Pairs
+        function initMatching() {
+            const leftC = document.getElementById('match-left');
+            const rightC = document.getElementById('match-right');
+            if(leftC.children.length > 0) return;
+            
+            const shuffled = [...vocabPairs].sort(() => Math.random() - 0.5);
+            
+            vocabPairs.forEach(pair => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-transparent hover:border-indigo-300 transition font-bold text-lg flex items-center gap-2";
+                btn.innerHTML = `<span>${pair.emoji}</span> ${pair.verb} ...`;
+                btn.dataset.id = pair.verb;
+                btn.addEventListener('click', function() { handleMatchClick(this, 'left'); });
+                leftC.appendChild(btn);
+            });
+
+            shuffled.forEach(pair => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-orange-50 hover:bg-orange-100 border-2 border-transparent hover:border-orange-300 transition font-bold text-lg flex items-center gap-2";
+                btn.innerHTML = `<span class="text-xl">${pair.emoji}</span> ${pair.noun}`;
+                btn.dataset.id = pair.verb;
+                btn.addEventListener('click', function() { handleMatchClick(this, 'right'); });
+                rightC.appendChild(btn);
+            });
+        }
+
+        let selLeft = null, selRight = null;
+
+        function handleMatchClick(btn, side) {
+            if(btn.disabled) return;
+            
+            const container = side === 'left' ? document.getElementById('match-left') : document.getElementById('match-right');
+            Array.from(container.children).forEach(c => {
+                if(!c.disabled) {
+                    c.classList.remove('ring-4', 'ring-indigo-500', 'bg-indigo-200', 'ring-orange-500', 'bg-orange-200');
+                }
+            });
+            
+            if(side === 'left') { btn.classList.add('ring-4', 'ring-indigo-500', 'bg-indigo-200'); selLeft = btn; }
+            else { btn.classList.add('ring-4', 'ring-orange-500', 'bg-orange-200'); selRight = btn; }
+
+            if(selLeft && selRight) {
+                if(selLeft.dataset.id === selRight.dataset.id) {
+                    matchedPairs++;
+                    document.getElementById('match-feedback').textContent = `✅ Correct! ${matchedPairs}/9 pairs!`;
+                    document.getElementById('match-feedback').className = "mt-4 text-center font-bold text-xl text-green-600";
+                    document.getElementById('match-stars').textContent += '⭐ ';
+                    selLeft.style.opacity = '0.3'; selLeft.disabled = true;
+                    selRight.style.opacity = '0.3'; selRight.disabled = true;
+                    selLeft = null; selRight = null;
+                    addScore(2, 'vocab');
+                    if(matchedPairs === 9) {
+                        document.getElementById('match-feedback').textContent = "🎉 All pairs matched! Perfect!";
+                        showConfetti();
+                    }
+                } else {
+                    document.getElementById('match-feedback').textContent = "❌ Not a match — try again!";
+                    document.getElementById('match-feedback').className = "mt-4 text-center font-bold text-xl text-red-500";
+                    setTimeout(() => {
+                        if(selLeft && !selLeft.disabled) selLeft.classList.remove('ring-4','ring-indigo-500','bg-indigo-200');
+                        if(selRight && !selRight.disabled) selRight.classList.remove('ring-4','ring-orange-500','bg-orange-200');
+                        selLeft = null; selRight = null;
+                        document.getElementById('match-feedback').textContent = '';
+                    }, 800);
+                }
+            }
+        }
+
+        function resetMatching() {
+            matchedPairs = 0;
+            document.getElementById('match-feedback').textContent = '';
+            document.getElementById('match-stars').textContent = '';
+            const l = document.getElementById('match-left'), r = document.getElementById('match-right');
+            l.innerHTML = ''; r.innerHTML = '';
+            initMatching();
+        }
+
+        // Activity 3: Fill Blanks
+        function initFillBlanks() {
+            const container = document.getElementById('fill-blanks-container');
+            if(container.children.length > 0) return;
+            
+            const items = [
+                { text: "I want to ___ some beautiful ___ of the Eiffel Tower.", answer: "take photographs", opts: ["take photographs","buy souvenirs","go diving"] },
+                { text: "We really ___ ___ ___ at the beach!", answer: "had a great time", opts: ["had a great time","lost luggage","kept safe"] },
+                { text: "Don't forget to try the ___ when you're abroad.", answer: "local food", opts: ["local food","historical sites","scuba diving"] },
+                { text: "The best way to see the islands is to ___ ___ ___.", answer: "go on a cruise", opts: ["go on a cruise","lose luggage","keep safe"] },
+                { text: "Athens has many famous ___ you should see.", answer: "historical sites", opts: ["historical sites","local food","souvenirs"] },
+                { text: "Always ___ ___ when swimming in the ocean.", answer: "keep safe", opts: ["keep safe","take photographs","buy souvenirs"] },
+            ];
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-gray-50 p-5 rounded-2xl border-2 border-gray-100";
+                div.innerHTML = `
+                    <p class="text-lg mb-3">${item.text.replace(/___/g, '<span class="border-b-2 border-gray-400 px-2 font-bold text-gray-400 inline-block min-w-[100px]">______</span>')}</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${item.opts.map(opt => `
+                            <button onclick="checkBlank(this, '${item.answer}')" class="px-4 py-2 bg-white border-2 border-gray-200 rounded-xl hover:bg-indigo-50 hover:border-indigo-300 transition font-semibold text-sm">${opt}</button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkBlank(btn, correct) {
+            if(btn.textContent.trim() === correct) {
+                btn.classList.remove('bg-white','border-gray-200');
+                btn.classList.add('bg-green-500','text-white','border-green-600','ring-2','ring-green-300');
+                btn.disabled = true;
+                Array.from(btn.parentElement.children).forEach(c => { if(c !== btn) { c.disabled = true; c.classList.add('opacity-50'); } });
+                addScore(1, 'vocab');
+                showMotivation(btn);
+            } else {
+                btn.classList.add('bg-red-100','border-red-300');
+                btn.classList.add('shake');
+                setTimeout(() => { btn.classList.remove('bg-red-100','border-red-300','shake'); }, 500);
+            }
+        }
+
+        function resetBlanks() {
+            document.getElementById('fill-blanks-container').innerHTML = '';
+            initFillBlanks();
+        }
+
+        // ==================== CATEGORY SORT — DRAG & DROP ====================
+        let dragElement = null;
+
+        function initCategorySort() {
+            const pool = document.getElementById('category-pool');
+            if(pool.children.length > 0) return;
+            
+            const allWords = [];
+            for(const cat in categoryWords) {
+                categoryWords[cat].forEach(word => {
+                    allWords.push({ word, category: cat });
+                });
+            }
+            
+            // Shuffle
+            allWords.sort(() => Math.random() - 0.5);
+            
+            allWords.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'drag-card px-4 py-2 bg-white border-2 border-teal-300 rounded-xl font-bold text-sm shadow-sm hover:shadow-md select-none';
+                card.textContent = item.word;
+                card.draggable = true;
+                card.dataset.word = item.word;
+                card.dataset.category = item.category;
+                
+                card.addEventListener('dragstart', function(e) {
+                    dragElement = this;
+                    this.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', this.dataset.word);
+                });
+                
+                card.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                    dragElement = null;
+                    // Remove all drag-over highlights
+                    document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+                });
+                
+                // Touch support for mobile
+                card.addEventListener('touchstart', function(e) {
+                    // For mobile, clicking moves to a category via prompt
+                    const choice = prompt(`Move "${item.word}" to which category?\n\n1 = 🏖️ Travel\n2 =  Nature\n3 = 🎯 Activities`);
+                    if(choice === '1') {
+                        document.getElementById('cat-travel').querySelector('div').appendChild(this);
+                        this.classList.remove('border-teal-300');
+                        this.classList.add('border-blue-400','bg-blue-50');
+                        this.draggable = false;
+                        addScore(1, 'vocab');
+                        checkCategoryComplete();
+                    } else if(choice === '2') {
+                        document.getElementById('cat-nature').querySelector('div').appendChild(this);
+                        this.classList.remove('border-teal-300');
+                        this.classList.add('border-orange-400','bg-orange-50');
+                        this.draggable = false;
+                        addScore(1, 'vocab');
+                        checkCategoryComplete();
+                    } else if(choice === '3') {
+                        document.getElementById('cat-activities').querySelector('div').appendChild(this);
+                        this.classList.remove('border-teal-300');
+                        this.classList.add('border-purple-400','bg-purple-50');
+                        this.draggable = false;
+                        addScore(1, 'vocab');
+                        checkCategoryComplete();
+                    }
+                });
+                
+                pool.appendChild(card);
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const zone = e.currentTarget;
+            zone.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, category) {
+            e.preventDefault();
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+            
+            if(!dragElement) return;
+            
+            const word = dragElement.dataset.word;
+            const correctCategory = dragElement.dataset.category;
+            const container = zone.querySelector('div');
+            
+            if(word && correctCategory) {
+                if(correctCategory === category) {
+                    // Correct!
+                    dragElement.classList.remove('border-teal-300');
+                    if(category === 'travel') dragElement.classList.add('border-blue-400','bg-blue-50');
+                    if(category === 'nature') dragElement.classList.add('border-orange-400','bg-orange-50');
+                    if(category === 'activities') dragElement.classList.add('border-purple-400','bg-purple-50');
+                    dragElement.draggable = false;
+                    dragElement.classList.remove('shadow-sm');
+                    container.appendChild(dragElement);
+                    addScore(1, 'vocab');
+                    checkCategoryComplete();
+                } else {
+                    // Wrong category — shake and stay in pool
+                    dragElement.classList.add('shake');
+                    dragElement.style.borderColor = '#ef4444';
+                    setTimeout(() => {
+                        dragElement.classList.remove('shake');
+                        dragElement.style.borderColor = '';
+                    }, 500);
+                }
+            }
+        }
+
+        function checkCategoryComplete() {
+            const pool = document.getElementById('category-pool');
+            if(pool.children.length === 0) {
+                document.getElementById('category-feedback').textContent = '🎉 All words sorted correctly! Amazing!';
+                document.getElementById('category-feedback').className = 'text-center mt-4 font-bold text-lg text-green-600 pop-in';
+                showConfetti();
+            } else {
+                document.getElementById('category-feedback').textContent = `${pool.children.length} word(s) remaining...`;
+                document.getElementById('category-feedback').className = 'text-center mt-4 font-bold text-lg text-gray-500';
+            }
+        }
+
+        function resetCategory() {
+            const pool = document.getElementById('category-pool');
+            ['cat-travel','cat-nature','cat-activities'].forEach(id => {
+                const zone = document.getElementById(id);
+                const container = zone.querySelector('div');
+                while(container.firstChild) {
+                    pool.appendChild(container.firstChild);
+                }
+            });
+            document.querySelectorAll('.drag-card').forEach(card => {
+                card.classList.remove('border-blue-400','bg-blue-50','border-orange-400','bg-orange-50','border-purple-400','bg-purple-50','shake');
+                card.classList.add('border-teal-300');
+                card.draggable = true;
+            });
+            document.getElementById('category-feedback').textContent = '';
+        }
+
+        // ==================== PREPOSITIONS ====================
+        function initPreps() {
+            initPrepQuiz();
+            initPrepType();
+        }
+
+        function initPrepQuiz() {
+            const container = document.getElementById('preposition-quiz');
+            if(container.children.length > 0) return;
+
+            const questions = [
+                { q: "He's interested ___ visiting the underwater park in Cancun.", opts: ["to","in","on"], ans: "in" },
+                { q: "Where are you going ___ holiday this year?", opts: ["on","for","at"], ans: "on" },
+                { q: "We are bored ___ beach holidays.", opts: ["of","off","from"], ans: "of" },
+                { q: "He creates his sculptures ___ cement.", opts: ["with","of","from"], ans: "from" },
+                { q: "There is an amazing view ___ the city from the top of the hill.", opts: ["of","from","to"], ans: "of" },
+                { q: "You should treat people ___ respect.", opts: ["with","of","by"], ans: "with" },
+                { q: "We climbed ___ the top of Mount Vesuvius.", opts: ["through","to","in"], ans: "to" },
+                { q: "They stayed ___ a tent on holiday.", opts: ["on","in","at"], ans: "in" }
+            ];
+
+            questions.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex flex-col sm:flex-row items-start sm:items-center gap-3 p-5 bg-blue-50 rounded-2xl border border-blue-100";
+                div.innerHTML = `
+                    <span class="font-black text-blue-400 text-lg w-8">${idx + 1}.</span>
+                    <p class="text-lg flex-1 font-semibold">${item.q}</p>
+                    <div class="flex gap-2 flex-wrap">
+                        ${item.opts.map(o => `
+                            <button onclick="checkPrep(this, '${item.ans}')" class="px-5 py-2 bg-white rounded-xl shadow-sm hover:bg-blue-100 font-bold text-lg transition border-2 border-transparent hover:border-blue-300">${o}</button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkPrep(btn, correct) {
+            const parent = btn.parentElement;
+            if(parent.querySelector('.bg-green-500')) return; // Already answered
+            
+            if(btn.textContent.trim() === correct) {
+                btn.classList.add('bg-green-500','text-white','border-green-600');
+                btn.classList.remove('bg-white','hover:bg-blue-100');
+                Array.from(parent.children).forEach(c => { if(c !== btn) { c.disabled = true; c.classList.add('opacity-40'); } });
+                addScore(2, 'prep');
+            } else {
+                btn.classList.add('bg-red-500','text-white','border-red-600','shake');
+                setTimeout(() => btn.classList.remove('bg-red-500','text-white','border-red-600','shake'), 600);
+            }
+        }
+
+        function initPrepType() {
+            const container = document.getElementById('prep-type-quiz');
+            if(container.children.length > 0) return;
+
+            const items = [
+                { sentence: "I'm really interested ___ learning about ancient history.", answer: "in" },
+                { sentence: "We went ___ a cruise around the Mediterranean.", answer: "on" },
+                { sentence: "The hotel has a beautiful view ___ the mountains.", answer: "of" },
+                { sentence: "She is tired ___ waiting for the bus.", answer: "of" },
+            ];
+
+            items.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-3 p-4 bg-cyan-50 rounded-xl";
+                div.innerHTML = `
+                    <span class="font-black text-cyan-500">${idx + 1}.</span>
+                    <p class="text-lg flex-1">${item.sentence.replace('___', '<input type="text" class="prep-input w-24 p-2 border-2 border-cyan-300 rounded-lg text-center font-bold text-lg focus:border-cyan-500 outline-none" data-answer="${item.answer}">')}</p>
+                    <button onclick="checkPrepType(this)" class="btn-3d bg-cyan-500 text-white px-4 py-2 rounded-lg font-bold hover:bg-cyan-600">✓</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkPrepType(btn) {
+            const div = btn.closest('div');
+            const input = div.querySelector('.prep-input');
+            if(!input) return;
+            if(input.disabled) return;
+            
+            const answer = input.dataset.answer.toLowerCase();
+            const userAnswer = input.value.toLowerCase().trim();
+            
+            if(userAnswer === answer) {
+                input.classList.add('border-green-500','bg-green-100');
+                input.disabled = true;
+                btn.classList.add('bg-green-500');
+                btn.disabled = true;
+                addScore(2, 'prep');
+            } else {
+                input.classList.add('border-red-500','bg-red-100','shake');
+                setTimeout(() => input.classList.remove('border-red-500','bg-red-100','shake'), 600);
+            }
+        }
+
+        // ==================== GAMES ====================
+        const scrambleWords = [
+            { word: "FOREST", hint: "🌲 A place with many trees" },
+            { word: "WATERFALL", hint: "💧 Water falling from a high place" },
+            { word: "SOUVENIR", hint: "🎁 Something you buy to remember a trip" },
+            { word: "HOLIDAY", hint: "🏖️ A time when you don't work or study" },
+            { word: "BEACH", hint: "🏖️ Sandy place by the sea" },
+            { word: "MUSEUM", hint: "🏛️ A building where old things are displayed" },
+            { word: "VOLCANO", hint: " A mountain that can erupt" },
+            { word: "HISTORICAL", hint: "Related to history and the past" },
+            { word: "ADVENTURE", hint: "🗺️ An exciting experience" },
+            { word: "SCULPTURE", hint: "🗿 Art made from stone or cement" }
+        ];
+        let currentScramble = null;
+
+        const sentenceSets = [
+            { scrambled: ["going", "are", "We", "to", "Spain", "fly"], correct: "We are going to fly to Spain" },
+            { scrambled: ["interested", "is", "She", "in", "history", "learning"], correct: "She is interested in learning history" },
+            { scrambled: ["view", "has", "The", "amazing", "hotel", "an"], correct: "The hotel has an amazing view" },
+            { scrambled: ["bored", "am", "I", "of", "waiting", "always"], correct: "I am always bored of waiting" },
+            { scrambled: ["scuba", "diving", "in", "the", "Red", "Sea"], correct: "scuba diving in the Red Sea" }
+        ];
+        let currentSentenceIdx = 0;
+
+        const trueFalseData = [
+            { statement: "'Scuba diving' means swimming underwater with special equipment.", answer: true },
+            { statement: "'Souvenirs' are things you eat at a restaurant.", answer: false },
+            { statement: "A 'waterfall' is water that flows upwards.", answer: false },
+            { statement: "'Historical sites' are old and important places.", answer: true },
+            { statement: "'Local food' means food from your own country only.", answer: false },
+            { statement: "A 'cruise' is a holiday on a large ship.", answer: true }
+        ];
+
+        const speedMatchPairs = [
+            { word: "Scuba", match: "diving" },
+            { word: "Take", match: "photographs" },
+            { word: "Have", match: "great time" },
+            { word: "Buy", match: "souvenirs" },
+            { word: "Try", match: "local food" },
+            { word: "Visit", match: "hist. sites" },
+            { word: "Keep", match: "safe" },
+            { word: "Go", match: "on a cruise" },
+            { word: "Lose", match: "luggage" },
+            { word: "Spot", match: "wildlife" },
+            { word: "Scuba", match: "diving" },
+            { word: "Buy", match: "souvenirs" }
+        ];
+
+        const oddOneOutData = [
+            { words: ["forest", "waterfall", "souvenir", "coral"], odd: "souvenir", reason: "Souvenir is not a natural thing!" },
+            { words: ["scuba diving", "hiking", "swimming", "luggage"], odd: "luggage", reason: "Luggage is an object, not an activity!" },
+            { words: ["hotel", "tent", "cruise ship", "waterfall"], odd: "waterfall", reason: "Waterfall is nature, others are places to stay!" },
+            { words: ["photographs", "souvenirs", "food", "diving"], odd: "diving", reason: "Diving is an activity, others are things!" }
+        ];
+
+        const definitionData = [
+            { word: "souvenirs", def: "Objects you buy to remember a holiday" },
+            { word: "scuba diving", def: "Swimming underwater with breathing equipment" },
+            { word: "historical sites", def: "Old places important in history" },
+            { word: "cruise", def: "A holiday journey on a large ship" },
+            { word: "waterfall", def: "Water falling from a high place like a cliff" }
+        ];
+
+        const emojiData = [
+            { emojis: "🤿🐠🌊", answer: "scuba diving", opts: ["scuba diving","swimming","snorkeling"] },
+            { emojis: "🧳✈️❓", answer: "lose luggage", opts: ["lose luggage","pack bags","check in"] },
+            { emojis: "📸🌅", answer: "take photographs", opts: ["take photographs","draw pictures","watch sunset"] },
+            { emojis: "🏛️📜", answer: "historical sites", opts: ["historical sites","modern buildings","shopping malls"] },
+            { emojis: "🌮🍜", answer: "local food", opts: ["local food","fast food","home cooking"] }
+        ];
+
+        function initGames() {
+            initScramble();
+            initSentenceBuilder();
+            initTrueFalse();
+            initOddOneOut();
+            initDefinitionMatch();
+            initEmojiQuiz();
+        }
+
+        function initScramble() {
+            if(!currentScramble) {
+                newScramble();
+            }
+        }
+
+        function checkScramble() {
+            const input = document.getElementById('scramble-input');
+            const msg = document.getElementById('scramble-msg');
+            if(input.value.toUpperCase().trim() === currentScramble.word) {
+                msg.textContent = "🎉 Correct! Amazing!";
+                msg.className = "mt-4 font-bold text-xl text-green-600 pop-in";
+                addScore(3, 'games');
+                showConfetti();
+                setTimeout(() => newScramble(), 1500);
+            } else {
+                msg.textContent = " Try again!";
+                msg.className = "mt-4 font-bold text-xl text-red-500";
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 400);
+            }
+        }
+
+        function newScramble() {
+            currentScramble = scrambleWords[Math.floor(Math.random() * scrambleWords.length)];
+            const scrambled = currentScramble.word.split('').sort(() => Math.random() - 0.5).join(' ');
+            document.getElementById('scramble-word').textContent = scrambled;
+            document.getElementById('scramble-input').value = '';
+            document.getElementById('scramble-msg').textContent = '';
+            document.getElementById('scramble-hint').textContent = currentScramble.hint;
+        }
+
+        function showScrambleHint() {
+            document.getElementById('scramble-hint').textContent = "💡 " + currentScramble.hint;
+        }
+
+        function initSentenceBuilder() {
+            currentSentenceIdx = 0;
+            loadSentence();
+        }
+
+        function loadSentence() {
+            const source = document.getElementById('sentence-source');
+            const dropZone = document.getElementById('sentence-drop-zone');
+            source.innerHTML = '';
+            dropZone.innerHTML = '<span class="text-gray-400 font-semibold">Click words below to build here...</span>';
+            document.getElementById('sentence-msg').textContent = '';
+            
+            const set = sentenceSets[currentSentenceIdx];
+            const shuffled = [...set.scrambled].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = "word-tile px-5 py-3 bg-white border-2 border-purple-300 rounded-xl font-bold text-lg text-purple-700 shadow-md hover:bg-purple-50 hover:scale-105 transition cursor-pointer";
+                btn.textContent = word;
+                btn.addEventListener('click', function() {
+                    if(dropZone.querySelector('span')) dropZone.innerHTML = '';
+                    dropZone.appendChild(this);
+                });
+                source.appendChild(btn);
+            });
+        }
+
+        function resetSentence() {
+            loadSentence();
+        }
+
+        function nextSentence() {
+            currentSentenceIdx = (currentSentenceIdx + 1) % sentenceSets.length;
+            loadSentence();
+        }
+
+        function checkSentence() {
+            const dropZone = document.getElementById('sentence-drop-zone');
+            const tiles = dropZone.querySelectorAll('.word-tile');
+            const userSentence = Array.from(tiles).map(b => b.textContent).join(' ');
+            const msg = document.getElementById('sentence-msg');
+            const set = sentenceSets[currentSentenceIdx];
+            
+            if(userSentence === set.correct) {
+                msg.textContent = "🎉 Perfect sentence!";
+                msg.className = "text-center mt-4 font-bold text-xl text-green-600 pop-in";
+                addScore(3, 'games');
+                showConfetti();
+                setTimeout(() => nextSentence(), 2000);
+            } else {
+                msg.textContent = "❌ Not quite — check the word order!";
+                msg.className = "text-center mt-4 font-bold text-xl text-red-500";
+                dropZone.classList.add('shake');
+                setTimeout(() => dropZone.classList.remove('shake'), 400);
+            }
+        }
+
+        function initTrueFalse() {
+            const container = document.getElementById('truefalse-container');
+            if(container.children.length > 0) return;
+            
+            trueFalseData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-5 bg-amber-50 rounded-2xl border border-amber-100";
+                div.innerHTML = `
+                    <p class="text-lg font-semibold mb-3">${idx + 1}. ${item.statement}</p>
+                    <div class="flex gap-3">
+                        <button onclick="checkTF(this, ${item.answer}, true)" class="btn-3d px-6 py-2 rounded-xl font-bold text-lg bg-green-100 text-green-700 hover:bg-green-200 border-2 border-green-200">✅ True</button>
+                        <button onclick="checkTF(this, ${item.answer}, false)" class="btn-3d px-6 py-2 rounded-xl font-bold text-lg bg-red-100 text-red-700 hover:bg-red-200 border-2 border-red-200">❌ False</button>
+                    </div>
+                    <p class="tf-feedback mt-2 font-semibold h-6"></p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkTF(btn, correctAnswer, userSaidTrue) {
+            const parent = btn.parentElement;
+            const feedback = parent.nextElementSibling;
+            const isCorrect = (correctAnswer === userSaidTrue);
+            
+            if(isCorrect) {
+                btn.classList.add('ring-4','ring-green-400');
+                feedback.textContent = "✅ Correct!";
+                feedback.className = "tf-feedback mt-2 font-semibold h-6 text-green-600";
+                addScore(2, 'games');
+            } else {
+                btn.classList.add('ring-4','ring-red-400','shake');
+                feedback.textContent = `❌ Wrong! The correct answer is ${correctAnswer ? 'True' : 'False'}.`;
+                feedback.className = "tf-feedback mt-2 font-semibold h-6 text-red-600";
+                setTimeout(() => btn.classList.remove('shake'), 400);
+            }
+            Array.from(parent.children).forEach(c => { if(c.tagName === 'BUTTON') c.disabled = true; });
+        }
+
+        function startSpeedMatch() {
+            const grid = document.getElementById('speed-grid');
+            grid.innerHTML = '';
+            document.getElementById('speed-score').textContent = '0';
+            document.getElementById('speed-start-btn').disabled = true;
+            document.getElementById('speed-start-btn').textContent = '⏱️ Playing...';
+            
+            let timeLeft = 30;
+            document.getElementById('speed-timer').textContent = timeLeft;
+            
+            const cards = [];
+            const pairs = speedMatchPairs.slice(0, 6);
+            pairs.forEach((p, i) => {
+                cards.push({ text: p.word, pairId: i, type: 'word' });
+                cards.push({ text: p.match, pairId: i, type: 'match' });
+            });
+            cards.sort(() => Math.random() - 0.5);
+            
+            let selected = null;
+            let matchedCount = 0;
+            
+            cards.forEach((card) => {
+                const btn = document.createElement('button');
+                btn.className = "aspect-square rounded-xl font-bold text-xs md:text-sm shadow-md transition-all duration-200 bg-white border-2 border-gray-200 hover:border-rose-300 hover:scale-105";
+                btn.textContent = card.text;
+                btn.dataset.pairId = card.pairId;
+                btn.dataset.type = card.type;
+                btn.addEventListener('click', function() {
+                    if(this.classList.contains('matched') || this === selected) return;
+                    
+                    this.classList.add('bg-rose-100','border-rose-400','scale-105');
+                    
+                    if(!selected) {
+                        selected = this;
+                    } else {
+                        if(selected.dataset.pairId === this.dataset.pairId && selected.dataset.type !== this.dataset.type) {
+                            selected.classList.add('matched','bg-green-400','border-green-500','text-white');
+                            this.classList.add('matched','bg-green-400','border-green-500','text-white');
+                            selected.classList.remove('bg-rose-100','border-rose-400','scale-105');
+                            this.classList.remove('bg-rose-100','border-rose-400','scale-105');
+                            selected.disabled = true;
+                            this.disabled = true;
+                            matchedCount++;
+                            document.getElementById('speed-score').textContent = matchedCount;
+                            addScore(1, 'games');
+                            if(matchedCount === 6) {
+                                clearInterval(speedTimerInterval);
+                                document.getElementById('speed-timer').textContent = "🎉";
+                                document.getElementById('speed-start-btn').disabled = false;
+                                document.getElementById('speed-start-btn').textContent = '🔄 Play Again';
+                            }
+                        } else {
+                            const prev = selected;
+                            setTimeout(() => {
+                                prev.classList.remove('bg-rose-100','border-rose-400','scale-105');
+                                this.classList.remove('bg-rose-100','border-rose-400','scale-105');
+                            }, 400);
+                        }
+                        selected = null;
+                    }
+                });
+                grid.appendChild(btn);
+            });
+            
+            if(speedTimerInterval) clearInterval(speedTimerInterval);
+            speedTimerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('speed-timer').textContent = timeLeft;
+                if(timeLeft <= 0) {
+                    clearInterval(speedTimerInterval);
+                    speedTimerInterval = null;
+                    document.getElementById('speed-timer').textContent = "⏰";
+                    document.getElementById('speed-start-btn').disabled = false;
+                    document.getElementById('speed-start-btn').textContent = '🔄 Play Again';
+                }
+            }, 1000);
+        }
+
+        function initOddOneOut() {
+            const container = document.getElementById('odd-one-out');
+            if(container.children.length > 0) return;
+            
+            oddOneOutData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-5 bg-violet-50 rounded-2xl border border-violet-100";
+                div.innerHTML = `
+                    <p class="font-bold text-lg mb-3">Group ${idx + 1}: Which is the odd one out?</p>
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        ${item.words.map(w => `
+                            <button onclick="checkOddOne(this, '${item.odd}', '${item.reason}')" class="px-5 py-3 bg-white border-2 border-violet-200 rounded-xl font-bold text-lg hover:bg-violet-100 hover:border-violet-400 transition">${w}</button>
+                        `).join('')}
+                    </div>
+                    <p class="odd-feedback font-semibold h-6 text-sm"></p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkOddOne(btn, correct, reason) {
+            const parent = btn.parentElement;
+            const feedback = parent.nextElementSibling;
+            
+            if(btn.textContent.trim() === correct) {
+                btn.classList.add('bg-green-400','border-green-500','text-white');
+                feedback.textContent = "✅ Correct! " + reason;
+                feedback.className = "odd-feedback font-semibold text-green-600";
+                addScore(2, 'games');
+            } else {
+                btn.classList.add('bg-red-100','border-red-300','shake');
+                feedback.textContent = "❌ Not that one — think again!";
+                feedback.className = "odd-feedback font-semibold text-red-500";
+                setTimeout(() => btn.classList.remove('bg-red-100','border-red-300','shake'), 500);
+                return;
+            }
+            Array.from(parent.children).forEach(c => { if(c.tagName === 'BUTTON') c.disabled = true; });
+        }
+
+        function initDefinitionMatch() {
+            const container = document.getElementById('definition-match');
+            if(container.children.length > 0) return;
+            
+            definitionData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-5 bg-sky-50 rounded-2xl border border-sky-100";
+                // Shuffle definitions for options
+                const shuffledDefs = [...definitionData].sort(() => Math.random() - 0.5).slice(0, 3);
+                div.innerHTML = `
+                    <p class="font-bold text-lg mb-2">${idx + 1}. "${item.word}" means:</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${shuffledDefs.map(d => `
+                            <button onclick="checkDef(this, '${item.def.replace(/'/g, "\\'")}')" class="px-4 py-2 bg-white border-2 border-sky-200 rounded-xl font-semibold text-sm hover:bg-sky-100 transition text-left max-w-[300px]">${d.def}</button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkDef(btn, correctDef) {
+            const parent = btn.parentElement;
+            if(parent.querySelector('.bg-green-400')) return;
+            
+            if(btn.textContent.trim() === correctDef) {
+                btn.classList.add('bg-green-400','border-green-500','text-white');
+                addScore(2, 'games');
+            } else {
+                btn.classList.add('bg-red-100','border-red-300','shake');
+                setTimeout(() => btn.classList.remove('bg-red-100','border-red-300','shake'), 500);
+            }
+        }
+
+        function initEmojiQuiz() {
+            const container = document.getElementById('emoji-quiz');
+            if(container.children.length > 0) return;
+            
+            emojiData.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-5 bg-yellow-50 rounded-2xl border border-yellow-100 text-center";
+                div.innerHTML = `
+                    <div class="text-5xl mb-3">${item.emojis}</div>
+                    <p class="font-bold text-lg mb-3">What travel word does this represent?</p>
+                    <div class="flex flex-wrap gap-3 justify-center">
+                        ${item.opts.map(o => `
+                            <button onclick="checkEmoji(this, '${item.answer}')" class="px-5 py-2 bg-white border-2 border-yellow-300 rounded-xl font-bold hover:bg-yellow-100 transition">${o}</button>
+                        `).join('')}
+                    </div>
+                    <p class="emoji-feedback mt-2 font-semibold h-6"></p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function checkEmoji(btn, correct) {
+            const parent = btn.parentElement;
+            const feedback = parent.nextElementSibling;
+            
+            if(btn.textContent.trim() === correct) {
+                btn.classList.add('bg-green-400','border-green-500','text-white');
+                feedback.textContent = "🎉 Correct!";
+                feedback.className = "emoji-feedback mt-2 font-semibold text-green-600";
+                addScore(2, 'games');
+            } else {
+                btn.classList.add('bg-red-100','border-red-300','shake');
+                feedback.textContent = " Try another!";
+                feedback.className = "emoji-feedback mt-2 font-semibold text-red-500";
+                setTimeout(() => { btn.classList.remove('bg-red-100','border-red-300','shake'); feedback.textContent = ''; }, 600);
+                return;
+            }
+            Array.from(parent.children).forEach(c => { if(c.tagName === 'BUTTON') c.disabled = true; });
+        }
+
+        // ==================== VPR ====================
+        let vprSubmitted = false;
+
+        function checkVPR() {
+            if(vprSubmitted) return;
+            vprSubmitted = true;
+            
+            let score = 0;
+            const total = 8;
+            
+            const r1 = document.querySelector('input[name="vpr-r1"]:checked');
+            if(r1 && r1.value === 'b') score++;
+            const r2 = document.querySelector('input[name="vpr-r2"]:checked');
+            if(r2 && r2.value === 'b') score++;
+            const r3 = document.querySelector('input[name="vpr-r3"]:checked');
+            if(r3 && r3.value === 'a') score++;
+            
+            const g1 = document.querySelector('input[name="vpr-g1"]:checked');
+            if(g1 && g1.value === 'will') score++;
+            const g2 = document.querySelector('input[name="vpr-g2"]:checked');
+            if(g2 && g2.value === 'been') score++;
+            const g3 = document.querySelector('input[name="vpr-g3"]:checked');
+            if(g3 && g3.value === 'in') score++;
+            
+            const v1 = document.querySelector('input[name="vpr-v1"]:checked');
+            if(v1 && v1.value === 'souvenirs') score++;
+            const v2 = document.querySelector('input[name="vpr-v2"]:checked');
+            if(v2 && v2.value === 'of') score++;
+            
+            const writing = document.getElementById('vpr-writing').value.trim();
+            const writingFeedback = document.getElementById('vpr-writing-feedback');
+            if(writing.length > 50) {
+                const words = ['souvenirs','local food','historical sites','scuba diving','amazing view','cruise','photographs','diving','food','sites'];
+                const usedWords = words.filter(w => writing.toLowerCase().includes(w.toLowerCase()));
+                writingFeedback.textContent = `✅ Good length! Used ${usedWords.length} unit word(s): ${usedWords.join(', ') || 'none detected'}`;
+                writingFeedback.classList.remove('hidden');
+                if(usedWords.length >= 3) score++;
+            } else {
+                writingFeedback.textContent = "️ Write more! Aim for at least 3 sentences.";
+                writingFeedback.classList.remove('hidden');
+            }
+            
+            const resultDiv = document.getElementById('vpr-result');
+            resultDiv.classList.remove('hidden');
+            
+            const pct = Math.round((score / total) * 100);
+            let grade = '', color = '';
+            if(pct >= 90) { grade = ' Excellent!'; color = 'bg-green-100 text-green-800 border-2 border-green-300'; }
+            else if(pct >= 70) { grade = '👍 Good job!'; color = 'bg-blue-100 text-blue-800 border-2 border-blue-300'; }
+            else if(pct >= 50) { grade = ' Keep practicing!'; color = 'bg-yellow-100 text-yellow-800 border-2 border-yellow-300'; }
+            else { grade = '💪 Don\'t give up!'; color = 'bg-orange-100 text-orange-800 border-2 border-orange-300'; }
+            
+            resultDiv.className = `text-center p-8 rounded-2xl font-bold text-xl shadow-lg ${color}`;
+            resultDiv.innerHTML = `
+                <div class="text-5xl mb-4">${pct >= 70 ? '🎉' : '📝'}</div>
+                <div class="text-3xl font-black mb-2">${score} / ${total}</div>
+                <div class="text-lg mb-4">${grade}</div>
+                <div class="text-sm font-semibold opacity-75">Score: ${pct}%</div>
+            `;
+            
+            updateProgressBars();
+            if(pct >= 70) showConfetti();
+        }
+
+        // ==================== INIT ====================
+        showSection('home');
+    </script>
+</body>
+</html>
+
